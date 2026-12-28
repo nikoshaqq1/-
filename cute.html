@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Секретик</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #111;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    text-align: center;
+    padding: 20px;
+    user-select: none;
+  }
+  .screen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 360px; position: relative; }
+  .active { display: flex; }
+  h2 { font-size: 22px; margin-bottom: 24px; line-height: 1.4; font-weight: 700; }
+  button {
+    font-family: inherit;
+    font-weight: bold;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 32px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.15s, font-size 0.2s, padding 0.2s;
+  }
+  button:active { transform: scale(0.94); }
+
+  #btn-annoy { background: #ff4d6d; color: #fff; box-shadow: 0 0 20px rgba(255, 77, 109, 0.45); }
+  #btn-real { display: none; background: #00b894; color: #fff; box-shadow: 0 0 20px rgba(0, 184, 148, 0.45); }
+
+  #error-popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #2b090e;
+    border: 2px solid #ff2a55;
+    border-radius: 14px;
+    padding: 18px 24px;
+    width: 82%;
+    max-width: 300px;
+    box-shadow: 0 0 30px rgba(255, 42, 85, 0.6);
+    z-index: 100;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  .err-head { color: #ff2a55; font-size: 12px; font-weight: bold; margin-bottom: 8px; text-align: left; }
+  #err-msg { color: #fff; font-size: 18px; font-weight: bold; }
+
+  #toast {
+    opacity: 0;
+    background: rgba(255, 117, 143, 0.2);
+    border: 1px solid #ff758f;
+    color: #ffb3c1;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    transition: opacity 0.3s ease;
+    min-height: 38px;
+  }
+
+  .btns-row { display: flex; gap: 16px; align-items: center; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+  #btn-yes { background: #00b894; color: #fff; z-index: 10; }
+  #btn-no { background: #ff4d6d; color: #fff; position: relative; z-index: 5; }
+
+  .win-emoji { font-size: 64px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+  <div id="s1" class="screen active">
+    <h2 id="s1-title">Ну давай, попробуй 👀</h2>
+    <button id="btn-annoy" onclick="annoyClick()">Нажми</button>
+    <button id="btn-real" onclick="goScreen2()">Ладно, жми сюда ✨</button>
+  </div>
+
+  <div id="error-popup">
+    <div class="err-head">⚠️ SYSTEM ERROR</div>
+    <div id="err-msg">я тебя люблю</div>
+  </div>
+
+  <div id="s2" class="screen">
+    <div id="toast">ой, правда? 🥺</div>
+    <h2>купишь робуксы? пжеее)</h2>
+    <div class="btns-row">
+      <button id="btn-yes" onclick="yesClick()">ДА</button>
+      <button id="btn-no" ontouchstart="noClick()" onclick="noClick()">НЕТ</button>
+    </div>
+  </div>
+
+  <div id="s3" class="screen">
+    <div class="win-emoji">☀️🥰✨</div>
+    <h2>ой, солнышко, ты такой хороший))</h2>
+  </div>
+
+<script>
+  const audio = new Audio("cute.mp3");
+  audio.loop = true;
+  let musicStarted = false;
+
+  let step1 = 0;
+  const phrases1 = [
+    "Аййй, не туда нажал! Попробуй ещё",
+    "Ты чё, пальцы кривые? Жми нормально",
+    "Обойдешься 😝"
+  ];
+
+  function annoyClick() {
+    if (!musicStarted) {
+      musicStarted = true;
+      audio.play().catch(() => {});
+    }
+
+    const btn = document.getElementById("btn-annoy");
+    const title = document.getElementById("s1-title");
+
+    if (step1 < phrases1.length) {
+      title.textContent = phrases1[step1];
+      const x = (Math.random() - 0.5) * 90;
+      const y = (Math.random() - 0.5) * 90;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+      step1++;
+
+      if (step1 === phrases1.length) {
+        btn.style.pointerEvents = "none";
+        setTimeout(() => {
+          btn.style.display = "none";
+          const popup = document.getElementById("error-popup");
+          const errMsg = document.getElementById("err-msg");
+          popup.style.display = "block";
+
+          setTimeout(() => {
+            errMsg.textContent = "ойй 🙈";
+          }, 1500);
+
+          setTimeout(() => {
+            popup.style.display = "none";
+            title.textContent = "Так, забудь, ничего не было...";
+            document.getElementById("btn-real").style.display = "inline-block";
+          }, 3000);
+        }, 700);
+      }
+    }
+  }
+
+  function goScreen2() {
+    document.getElementById("s1").classList.remove("active");
+    document.getElementById("s2").classList.add("active");
+  }
+
+  let yesClicks = 0;
+  let noClicks = 0;
+  let yesSize = 18;
+  let yesPad = 16;
+
+  function showToast(text) {
+    const toast = document.getElementById("toast");
+    toast.textContent = text;
+    toast.style.opacity = "1";
+  }
+
+  function yesClick() {
+    yesClicks++;
+    if (yesClicks <= 2 && noClicks < 4) {
+      showToast(yesClicks === 1 ? "ой, правда? 🥺" : "точно-точно?? 👀");
+    } else {
+      document.getElementById("s2").classList.remove("active");
+      document.getElementById("s3").classList.add("active");
+    }
+  }
+
+  function noClick() {
+    noClicks++;
+    const btnNo = document.getElementById("btn-no");
+    const btnYes = document.getElementById("btn-yes");
+
+    if (noClicks === 1) {
+      showToast("эээ, подумай ещё раз 🤨");
+      yesSize += 6;
+      yesPad += 4;
+      btnYes.style.fontSize = yesSize + "px";
+      btnYes.style.padding = `${yesPad}px ${yesPad * 1.6}px`;
+      return;
+    }
+
+    showToast("кнопка «нет» сломалась 😜");
+    const x = (Math.random() - 0.5) * 230;
+    const y = (Math.random() - 0.5) * 290;
+    btnNo.style.transform = `translate(${x}px, ${y}px)`;
+
+    yesSize += 10;
+    yesPad += 7;
+    btnYes.style.fontSize = yesSize + "px";
+    btnYes.style.padding = `${yesPad}px ${yesPad * 1.6}px`;
+  }
+</script>
+</body>
+</html>
